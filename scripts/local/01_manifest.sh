@@ -13,6 +13,7 @@ mkdir -p "${LINKS_DIR}"
   --prefer "${PREFER_FORMAT}" \
   --ref-dict "$(jq -r .reference_dict "${RESOURCES_JSON}")" \
   --contigs "$(jq -r .primary_contigs_list "${RESOURCES_JSON}")" \
+  --names "${SAMPLE_NAMES:-}" \
   --links "${LINKS_DIR}" \
   --out "${MANIFEST}"
 

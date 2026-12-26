@@ -47,6 +47,18 @@ def bad_id(name):
             any(s in name for s in FORBIDDEN))
 
 
+def read_names(path):
+    """Folder names whose sample should go by another name."""
+    names = {}
+    if path:
+        with open(path) as handle:
+            for line in handle:
+                if line.strip() and not line.startswith("#"):
+                    folder, name = line.split()
+                    names[folder] = name
+    return names
+
+
 def previous_ids(path):
     """IDs from an earlier manifest, so that finished samples keep theirs."""
     if not os.path.exists(path):
@@ -142,7 +154,7 @@ def check(row, contigs):
     elif len(samples) > 1:
         warnings.append(f"{len(samples)} sample names in header")
     elif row["source_name"] not in samples:
-        warnings.append("folder name differs from header sample name")
+        warnings.append("sample name differs from the one in the header")
     if not aligner:
         warnings.append("no known aligner in header")
     elif aligner.startswith("DRAGEN") and not aligner.endswith((".3.4.12", ".3.7.8")):
@@ -174,6 +186,7 @@ def main():
     parser.add_argument("--prefer", choices=["bam", "cram"], required=True)
     parser.add_argument("--ref-dict", required=True)
     parser.add_argument("--contigs", required=True)
+    parser.add_argument("--names", default="")
     parser.add_argument("--links", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -181,9 +194,10 @@ def main():
     with open(args.contigs) as handle:
         contigs = dict_contigs(args.ref_dict, set(handle.read().split()))
 
+    names = read_names(args.names)
     by_name = collections.defaultdict(list)
     for name, path in find_reads(args.roots, args.suffixes, args.depth):
-        by_name[name].append(path)
+        by_name[names.get(name, name)].append(path)
     if not by_name:
         sys.exit("ERROR: no samples found. Check DATA_ROOTS, READS_SUFFIXES and SEARCH_DEPTH.")
 

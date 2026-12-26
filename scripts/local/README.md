@@ -2,7 +2,7 @@
 
 클라우드(Terra) 없이 리눅스 PC 한 대에서 GATK-SV를 단계별로 실행하는 스크립트입니다.
 각 스크립트는 기존 WDL 모듈을 [miniwdl](https://miniwdl.readthedocs.io)과 docker로 그대로 실행합니다.
-WDL 파일은 고치지 않습니다. 00~03은 시험을 거쳤습니다. 04~13은 입력 연결만 확인했으며 실제 데이터로는 아직 돌리지 않았습니다.
+WDL은 `Scramble.wdl` 한 곳만 고쳤습니다. poly-G 잡음 read가 한 위치에 수십만 개 쌓이면 Scramble이 멈추는 문제 때문이며, 계산 방법은 그대로입니다. 00~03은 시험을 거쳤습니다. 04~13은 입력 연결만 확인했으며 실제 데이터로는 아직 돌리지 않았습니다.
 
 ## 준비물
 
@@ -61,6 +61,7 @@ bash 13_annotate.sh                  # 유전체 질환 CNV, 유전자와 빈도
 - GATK-SV가 검증한 DRAGEN 버전은 3.4.12와 3.7.8입니다. 한 분석에 여러 버전을 섞지 않는 것이 좋습니다.
 - samtools 1.22부터 기본으로 만드는 CRAM 3.1은 Manta와 Wham의 docker 이미지가 읽지 못합니다. BAM을 쓰거나
   `samtools view -C --output-fmt-option version=3.0`으로 변환하세요.
+- 폴더 이름이 잘못된 샘플은 `config.sh`의 `SAMPLE_NAMES`에 "폴더이름 올바른이름"을 적은 파일을 지정하세요. 원본은 바꾸지 않습니다.
 - 나중에 샘플을 추가하고 `01`을 다시 실행해도 기존 `sample_id`는 유지됩니다.
 
 ## 결과

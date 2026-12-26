@@ -10,8 +10,12 @@ mkdir -p "${QC_DIR}" "${dir}"
 exec 9>"${WORK_DIR}/03.lock"
 flock -n 9 || die "03_evidence_qc.sh is already running"
 
-outputs=("${EVIDENCE_DIR}"/*/outputs.json)
-[[ -f "${outputs[0]}" ]] || die "No finished samples. Run 02_sample_evidence.sh first."
+# Only samples in the manifest: evidence of a renamed or removed sample may still be on disk.
+outputs=()
+while read -r id; do
+  if [[ -f "${EVIDENCE_DIR}/${id}/outputs.json" ]]; then outputs+=("${EVIDENCE_DIR}/${id}/outputs.json"); fi
+done < <(awk -F'\t' 'NR>1 && ($3=="OK" || $3=="WARN") {print $1}' "${MANIFEST}")
+((${#outputs[@]} > 0)) || die "No finished samples. Run 02_sample_evidence.sh first."
 n=${#outputs[@]}
 ((n >= 2)) || die "EvidenceQC compares samples with each other; it needs at least 2 (100 or more is best)."
 ((n <= 500)) || die "EvidenceQC takes at most 500 samples at a time."

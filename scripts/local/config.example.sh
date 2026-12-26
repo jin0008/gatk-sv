@@ -32,3 +32,6 @@ READ_LENGTH=151
 
 # Name used in the cohort-level output files. Letters, digits and underscores only.
 COHORT_NAME=cohort
+
+# Optional, step 01: a file with "folder_name correct_name" on each line, for samples in a misnamed folder.
+SAMPLE_NAMES=
