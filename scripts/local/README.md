@@ -2,7 +2,7 @@
 
 클라우드(Terra) 없이 리눅스 PC 한 대에서 GATK-SV를 단계별로 실행하는 스크립트입니다.
 각 스크립트는 기존 WDL 모듈을 [miniwdl](https://miniwdl.readthedocs.io)과 docker로 그대로 실행합니다.
-WDL 파일은 고치지 않습니다. 현재 00~02 단계까지 있습니다.
+WDL 파일은 고치지 않습니다. 00~02는 시험을 거쳤고, 03은 시험 중입니다. 04~13은 입력 연결만 확인했으며 실제 데이터로는 아직 돌리지 않았습니다.
 
 ## 준비물
 
@@ -26,6 +26,21 @@ bash 01_manifest.sh                  # 샘플 찾기와 검사
 bash 02_sample_evidence.sh --limit 1 # 먼저 1명으로 시간과 디스크 사용량 확인
 bash 02_sample_evidence.sh           # 나머지 전체 (끝난 샘플은 건너뜀)
 bash 02_sample_evidence.sh --status  # 진행 상황
+
+bash 03_evidence_qc.sh               # 샘플 QC, 검토용 표와 PED 초안
+# 여기서 qc/ 폴더의 두 파일을 직접 확인합니다 (아래 설명)
+
+bash 04_train_gcnv.sh                # 샘플과 batch 확정, gCNV 모델 학습
+bash 05_gather_batch_evidence.sh     # batch별 증거 병합, depth 기반 CNV
+bash 06_cluster_batch.sh             # caller별 SV 묶기
+bash 07_batch_metrics.sh             # 후보 SV의 근거 검정
+bash 08_filter_sites.sh              # 약한 후보 제거, 샘플별 SV 개수 그림
+# 그림을 보고 이상 샘플을 얼마나 뺄지 정합니다
+bash 09_filter_samples.sh            # 기본값은 샘플을 빼지 않음. 예: 6 IQR 기준이면 뒤에 6
+bash 10_genotype.sh                  # 전체 후보를 모든 샘플에서 genotyping
+bash 11_make_cohort_vcf.sh           # batch 합치기, 복합 SV 해석, VCF 정리
+bash 12_refine_filter.sh             # 복합 SV 정제, genotype 필터링
+bash 13_annotate.sh                  # 유전체 질환 CNV, 유전자와 빈도 주석
 ```
 
 중간에 멈춰도 같은 명령을 다시 실행하면 이어서 진행합니다. 실패한 샘플은 끝난 작업을 재사용합니다.
@@ -50,3 +65,27 @@ bash 02_sample_evidence.sh --status  # 진행 상황
 
 `WORK_DIR/evidence/<sample_id>/`에 샘플당 약 0.6GB가 남습니다. 다음 단계는 이 폴더만 사용합니다.
 `outputs.json`이 있으면 그 샘플은 끝난 것입니다. 걸린 시간은 `WORK_DIR/timing.tsv`에 기록됩니다.
+
+## 03 단계 뒤에 확인할 것 (수동)
+
+`03`은 `02`가 끝난 샘플 전체를 함께 비교합니다. 샘플이 추가되면 다시 실행하세요.
+`WORK_DIR/qc/`에서 아래 파일을 확인합니다. 스크립트는 표시만 하고 샘플을 자동으로 빼지 않습니다.
+
+- `sample_review.tsv`: `flags`에 이유가 적힌 샘플을 살펴보고, 뺄 샘플은 `include`를 `no`로 바꾸세요.
+  `batch`는 한 번에 분석할 묶음입니다. 100~500명이 권장이므로 150~200명이면 모두 `batch1`로 두면 됩니다.
+- `cohort.ped`: 성별은 X, Y 염색체 depth로 정한 값입니다. 이수성이나 모자이크로 보이면 0입니다.
+  가족 관계가 있으면 `config.sh`의 `FAMILY_PED`에 샘플 폴더 이름을 쓴 PED를 지정하세요.
+  적어 둔 성별과 다르면 샘플이 바뀌었을 가능성으로 표시합니다.
+- `ploidy_est/`: 염색체별 copy number 그림입니다.
+
+표시 기준은 GATK-SV의 SampleQC 노트북을 따릅니다: coverage 30x 미만, WGD가 중앙값에서 6 MAD 초과,
+non-diploid bin 500개 초과, caller별 SV 개수 이상치 30개 초과. 상염색체 copy number 1.8~2.2 범위는 여기서 추가한 기준입니다.
+다시 실행해도 직접 고친 파일은 덮어쓰지 않고 `.new` 파일을 따로 만듭니다.
+
+`04`를 실행하면 이 두 파일로 샘플과 batch가 확정됩니다. 그 뒤에 바꾸려면 `WORK_DIR/state` 폴더의 이름을 바꾸고 `04`부터 다시 하세요.
+
+## 04~13 단계의 동작
+
+각 단계의 입력은 Terra용 템플릿(`inputs/templates/terra_workspaces/cohort_mode`)에서 만듭니다. 설정값이 공식 파이프라인과 같습니다.
+각 모듈의 결과 위치는 `WORK_DIR/state/`에, 로그와 결과는 `WORK_DIR/runs/<모듈>/<batch>/`에 있습니다.
+입력이 같고 이미 끝난 모듈은 건너뜁니다. 공개 call set과의 비교 그림은 큰 벤치마크 자료가 필요해 생략합니다.

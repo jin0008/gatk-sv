@@ -24,3 +24,11 @@ PREFER_FORMAT=bam
 JOBS=6
 # Step 02 will not start a new sample when WORK_DIR has less free space than this.
 MIN_FREE_GB=200
+
+# Optional, step 03: a tab-separated PED that uses the sample folder names, for relatives and stated sex.
+FAMILY_PED=
+# Read length, used to turn read counts into coverage.
+READ_LENGTH=151
+
+# Name used in the cohort-level output files. Letters, digits and underscores only.
+COHORT_NAME=cohort

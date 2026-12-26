@@ -24,6 +24,7 @@ log "Free space: WORK_DIR $(free_gb "${WORK_DIR}") GB, docker $(free_gb "$(docke
 "${VENV_DIR}/bin/pip" install -q --disable-pip-version-check 'miniwdl==1.16.0' 'pysam>=0.22,<1'
 
 # mount_tmpdir: keep task scratch in WORK_DIR rather than on the system disk.
+# copy_input_files_for: these tasks move, delete or index their input files, so they need their own copy.
 # delete_work + output_hardlinks: drop large temporary files (e.g. Wham's BAM) when a task succeeds.
 cat > "${MINIWDL_CFG}" <<CFG
 [scheduler]
@@ -32,6 +33,7 @@ fail_fast = false
 output_hardlinks = true
 delete_work = success
 mount_tmpdir = true
+copy_input_files_for = ["BundledPostprocessGermlineCNVCalls", "PostprocessGermlineCNVCalls", "GcnvVcfToBed", "MergeEvidence", "SDtoBAF", "MakeRawCombinedBed", "GetRegenotype", "RestoreUnresolvedCnv", "SplitBedBySize", "RdTestGenotype", "CleanVcfPostprocess", "StitchFragmentedCnvs", "SplitUncompressed", "SplitVcf", "SVAnnotate", "PlotQcPerFamily"]
 [call_cache]
 put = true
 get = true
