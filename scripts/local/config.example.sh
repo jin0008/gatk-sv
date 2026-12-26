@@ -38,3 +38,7 @@ SAMPLE_NAMES=
 
 # Optional, step 01: samples to leave out, e.g. duplicates of the same person. No file is deleted.
 EXCLUDE_SAMPLES=()
+
+# Optional, step 02: folders on a network drive (NAS). They must also be in DATA_ROOTS and stay mounted.
+# Each sample is copied to WORK_DIR/staging first, and the copy is removed when the sample is finished.
+COPY_FIRST=()

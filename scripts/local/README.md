@@ -63,6 +63,8 @@ bash 13_annotate.sh                  # 유전체 질환 CNV, 유전자와 빈도
   `samtools view -C --output-fmt-option version=3.0`으로 변환하세요.
 - 폴더 이름이 잘못된 샘플은 `config.sh`의 `SAMPLE_NAMES`에 "폴더이름 올바른이름"을 적은 파일을 지정하세요. 원본은 바꾸지 않습니다.
 - 뺄 샘플(같은 사람의 중복, 손상된 파일 등)은 `config.sh`의 `EXCLUDE_SAMPLES`에 적으세요. 상태가 `EXCLUDED`가 되며 파일은 지우지 않습니다.
+- NAS에 있는 샘플은 NAS를 마운트한 뒤 그 폴더를 `DATA_ROOTS`와 `COPY_FIRST` 양쪽에 적으세요. `02`가 한 명씩 복사해 실행하고
+  끝나면 사본만 지웁니다. 다음에 `01`을 실행할 때도 NAS가 마운트되어 있어야 샘플이 목록에 남습니다.
 - 나중에 샘플을 추가하고 `01`을 다시 실행해도 기존 `sample_id`는 유지됩니다.
 
 ## 결과

@@ -18,7 +18,12 @@ done
 
 TIMING="${WORK_DIR}/timing.tsv"
 FAILED="${WORK_DIR}/failed_samples.txt"
-export TIMING FAILED MIN_FREE_GB REPO_DIR
+STAGING_DIR="${WORK_DIR}/staging"
+export TIMING FAILED MIN_FREE_GB REPO_DIR STAGING_DIR
+# Arrays cannot be exported, so pass the folders one per line.
+declare -p COPY_FIRST &>/dev/null || COPY_FIRST=()
+COPY_FIRST_LINES=$(printf '%s\n' "${COPY_FIRST[@]}")
+export COPY_FIRST_LINES
 
 usable() { awk -F'\t' 'NR>1 && ($3=="OK" || $3=="WARN") {print $1}' "${MANIFEST}"; }
 
@@ -38,6 +43,30 @@ flock -n 9 || die "02_sample_evidence.sh is already running"
 [[ "$(docker info -f '{{.Swarm.LocalNodeState}}' 2>/dev/null)" == active ]] ||
   die "Docker is not ready. Run 00_setup.sh first."
 
+# True if a file is in one of the COPY_FIRST folders (network drives).
+is_remote() {
+  local root
+  while read -r root; do
+    if [[ -n "${root}" && "$1" == "${root%/}"/* ]]; then return 0; fi
+  done <<<"${COPY_FIRST_LINES}"
+  return 1
+}
+
+# Copies the reads and index into WORK_DIR/staging. A complete copy from an earlier try is reused, and
+# the timestamps are kept, so that finished tasks of a failed sample are still found in the call cache.
+stage() {
+  local link=$1 suffix file copy
+  mkdir -p "${STAGING_DIR}"
+  case "${link}" in *.bam) suffix=.bai ;; *) suffix=.crai ;; esac
+  for file in "${link}" "${link}${suffix}"; do
+    copy="${STAGING_DIR}/$(basename "${file}")"
+    if [[ -f "${copy}" && "$(stat -c '%s %Y' "${copy}")" == "$(stat -Lc '%s %Y' "${file}")" ]]; then continue; fi
+    cp -L --preserve=timestamps "${file}" "${copy}.tmp" || return 1
+    [[ "$(stat -c %s "${copy}.tmp")" == "$(stat -Lc %s "${file}")" ]] || return 1
+    mv "${copy}.tmp" "${copy}" || return 1
+  done
+}
+
 run_sample() {
   local id=$1 link=$2 aligner=$3
   local dir="${RUNS_DIR}/${id}" start=${SECONDS} avail
@@ -47,6 +76,14 @@ run_sample() {
     echo "${id}" >> "${FAILED}"; return 0
   fi
   mkdir -p "${dir}"
+  if is_remote "$(readlink "${link}")"; then
+    echo "[$(date +'%F %T')] ${id}: copying to ${STAGING_DIR}" >&2
+    if ! stage "${link}"; then
+      echo "[$(date +'%F %T')] ${id}: FAILED, could not copy the reads" >&2
+      echo "${id}" >> "${FAILED}"; return 0
+    fi
+    link="${STAGING_DIR}/$(basename "${link}")"
+  fi
 
   jq -n --arg id "${id}" --arg reads "${link}" --arg aligner "${aligner}" \
     --slurpfile ref "${RESOURCES_JSON}" --slurpfile docker "${DOCKERS_JSON}" '
@@ -98,8 +135,9 @@ collect() {
     | map_values($out + (split("/") | last))' "${dir}/result.json" > "${out}/outputs.json.tmp" || return 1
   mv "${out}/outputs.json.tmp" "${out}/outputs.json" || return 1
   rm -rf "${dir}"
+  rm -f "${STAGING_DIR:?}/${id}.bam" "${STAGING_DIR}/${id}.bam.bai" "${STAGING_DIR}/${id}.cram" "${STAGING_DIR}/${id}.cram.crai"
 }
-export -f run_sample collect
+export -f run_sample collect stage is_remote
 
 : > "${FAILED}"
 todo="${WORK_DIR}/todo.tsv"
