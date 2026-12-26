@@ -51,7 +51,7 @@ bash 13_annotate.sh                  # 유전체 질환 CNV, 유전자와 빈도
 
 | 상태 | 예 |
 |---|---|
-| `FAIL` | 인덱스 없음, 잘린 파일, hg38이 아님, 같은 샘플이 두 폴더에 있음 |
+| `FAIL` | 인덱스 없음, 잘린 파일, CRAM 3.1 형식, hg38이 아님, 같은 샘플이 두 폴더에 있음 |
 | `WARN` | 폴더 이름과 헤더의 샘플 이름이 다름, 검증되지 않은 DRAGEN 버전 |
 
 - GATK-SV는 샘플 이름에 영문자, 숫자, 밑줄만 허용하고, 한 이름이 다른 이름에 포함되면 안 됩니다
@@ -59,6 +59,8 @@ bash 13_annotate.sh                  # 유전체 질환 CNV, 유전자와 빈도
 - DRAGMAP(오픈소스 DRAGEN 정렬기, 헤더의 `DRAGEN-OS`)으로 정렬한 샘플은 DRAGEN 3.7.8과 같게 처리합니다.
   잘못 soft-clip된 read를 BWA로 다시 정렬한 뒤 Scramble을 돌립니다. DRAGMAP은 GATK-SV의 공식 검증 목록에 없습니다.
 - GATK-SV가 검증한 DRAGEN 버전은 3.4.12와 3.7.8입니다. 한 분석에 여러 버전을 섞지 않는 것이 좋습니다.
+- samtools 1.22부터 기본으로 만드는 CRAM 3.1은 Manta와 Wham의 docker 이미지가 읽지 못합니다. BAM을 쓰거나
+  `samtools view -C --output-fmt-option version=3.0`으로 변환하세요.
 - 나중에 샘플을 추가하고 `01`을 다시 실행해도 기존 `sample_id`는 유지됩니다.
 
 ## 결과

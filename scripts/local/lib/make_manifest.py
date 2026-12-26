@@ -101,6 +101,14 @@ def check(row, contigs):
     except (OSError, ValueError) as error:
         return errors + [f"unreadable or truncated: {error}"], warnings
 
+    if row["format"] == "cram":
+        with open(path, "rb") as handle:
+            magic = handle.read(6)
+        if magic[4:6] > b"\x03\x00":
+            # The samtools and htslib versions in the Manta and Wham images cannot decode it.
+            errors.append(f"CRAM {magic[4]}.{magic[5]} is too new; convert with samtools view -C "
+                          "--output-fmt-option version=3.0")
+
     found, samples, aligner = {}, set(), ""
     for line in header.splitlines():
         fields = line.split("\t")
