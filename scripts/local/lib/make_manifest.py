@@ -187,6 +187,7 @@ def main():
     parser.add_argument("--ref-dict", required=True)
     parser.add_argument("--contigs", required=True)
     parser.add_argument("--names", default="")
+    parser.add_argument("--exclude", nargs="*", default=[])
     parser.add_argument("--links", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -214,6 +215,10 @@ def main():
                        index=os.path.abspath(find_index(path)) if find_index(path) else "",
                        format=path.rsplit(".", 1)[1],
                        size_gb=f"{os.path.getsize(path) / 1e9:.1f}")
+            if name in args.exclude:
+                row.update(status="EXCLUDED", notes="listed in EXCLUDE_SAMPLES")
+                rows.append(row)
+                continue
             errors, warnings = check(row, contigs)
             if len(folders) > 1:
                 errors.insert(0, "same sample in several folders (keep one)")
@@ -223,7 +228,7 @@ def main():
 
     rows = interleave(rows)
     for row in rows:
-        if row["status"] == "FAIL":
+        if row["status"] not in ("OK", "WARN"):
             continue
         # One consistent name per sample, with the index where every tool looks for it.
         link = os.path.join(args.links, f"{row['sample_id']}.{row['format']}")
@@ -239,7 +244,11 @@ def main():
     os.replace(temporary, args.out)
 
     count = collections.Counter(r["status"] for r in rows)
-    print(f"{len(by_name)} samples: {count['OK']} OK, {count['WARN']} WARN, {count['FAIL']} FAIL files")
+    print(f"{len(by_name)} samples: {count['OK']} OK, {count['WARN']} WARN, {count['FAIL']} FAIL, "
+          f"{count['EXCLUDED']} EXCLUDED files")
+    unknown = sorted(set(args.exclude) - set(by_name))
+    if unknown:
+        print("WARNING: not found, from EXCLUDE_SAMPLES: " + ", ".join(unknown))
     versions = collections.Counter(r["aligner"] or "unknown" for r in rows)
     print("Aligners: " + ", ".join(f"{v} ({n})" for v, n in versions.most_common()))
     for note, n in collections.Counter(x for r in rows if r["notes"] for x in r["notes"].split("; ")).most_common(20):

@@ -35,3 +35,6 @@ COHORT_NAME=cohort
 
 # Optional, step 01: a file with "folder_name correct_name" on each line, for samples in a misnamed folder.
 SAMPLE_NAMES=
+
+# Optional, step 01: samples to leave out, e.g. duplicates of the same person. No file is deleted.
+EXCLUDE_SAMPLES=()

@@ -62,6 +62,7 @@ bash 13_annotate.sh                  # 유전체 질환 CNV, 유전자와 빈도
 - samtools 1.22부터 기본으로 만드는 CRAM 3.1은 Manta와 Wham의 docker 이미지가 읽지 못합니다. BAM을 쓰거나
   `samtools view -C --output-fmt-option version=3.0`으로 변환하세요.
 - 폴더 이름이 잘못된 샘플은 `config.sh`의 `SAMPLE_NAMES`에 "폴더이름 올바른이름"을 적은 파일을 지정하세요. 원본은 바꾸지 않습니다.
+- 뺄 샘플(같은 사람의 중복, 손상된 파일 등)은 `config.sh`의 `EXCLUDE_SAMPLES`에 적으세요. 상태가 `EXCLUDED`가 되며 파일은 지우지 않습니다.
 - 나중에 샘플을 추가하고 `01`을 다시 실행해도 기존 `sample_id`는 유지됩니다.
 
 ## 결과
