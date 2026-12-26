@@ -75,15 +75,18 @@ if ((resources)); then
 fi
 
 # ---- docker images ----
+# The original linux_docker needs a Google login. It is plain Ubuntu 18.04, used only for basic shell tasks.
+jq '.linux_docker = "ubuntu:18.04"' "${REPO_DIR}/inputs/values/dockers.json" > "${DOCKERS_JSON}"
 if ((images)); then
   log "Pulling docker images"
-  jq -r '.gatk_docker, .gq_recalibrator_docker, .manta_docker, .wham_docker, .scramble_docker,
+  failed=0
+  while read -r image; do
+    log "  ${image}"
+    docker pull -q "${image}" >/dev/null || failed=$((failed + 1))
+  done < <(jq -r '.gatk_docker, .gq_recalibrator_docker, .manta_docker, .wham_docker, .scramble_docker,
          .samtools_cloud_docker, .sv_base_docker, .sv_base_mini_docker, .sv_pipeline_docker,
-         .cnmops_docker, .linux_docker' "${DOCKERS_JSON}" | sort -u |
-    while read -r image; do
-      log "  ${image}"
-      docker pull -q "${image}" >/dev/null || die "Could not pull ${image}"
-    done
+         .cnmops_docker, .linux_docker' "${DOCKERS_JSON}" | sort -u)
+  ((failed == 0)) || die "${failed} images could not be pulled; see the messages above and re-run."
 fi
 
 # ---- end-to-end check of miniwdl + docker (also initialises docker swarm) ----

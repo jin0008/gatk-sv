@@ -21,7 +21,7 @@ export WORK_DIR REF_DIR
 export VENV_DIR="${WORK_DIR}/venv"
 export MINIWDL_CFG="${WORK_DIR}/miniwdl.cfg"
 export RESOURCES_JSON="${REF_DIR}/resources.local.json"
-export DOCKERS_JSON="${REPO_DIR}/inputs/values/dockers.json"
+export DOCKERS_JSON="${WORK_DIR}/dockers.local.json"
 export MANIFEST="${WORK_DIR}/manifest.tsv"
 export LINKS_DIR="${WORK_DIR}/links"
 export EVIDENCE_DIR="${WORK_DIR}/evidence"
