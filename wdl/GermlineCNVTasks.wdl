@@ -45,7 +45,7 @@ task AnnotateIntervals {
             --reference ~{ref_fasta} \
             ~{"--mappability-track " + mappability_track_bed} \
             ~{"--segmental-duplication-track " + segmental_duplication_track_bed} \
-            --feature-query-lookahead ~{default=1000000 feature_query_lookahead} \
+            --feature-query-lookahead ~{default="1000000" feature_query_lookahead} \
             --interval-merging-rule OVERLAPPING_ONLY \
             --output ~{base_filename}.annotated.tsv
     >>>
