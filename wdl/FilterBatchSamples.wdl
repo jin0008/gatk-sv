@@ -27,6 +27,7 @@ workflow FilterBatchSamples {
 
     Int N_IQR_cutoff
     File? outlier_cutoff_table
+    Array[String] exclude_samples = []  # samples to remove whatever their SV counts are
     String sv_pipeline_docker
     String sv_base_mini_docker
     String linux_docker
@@ -66,7 +67,7 @@ workflow FilterBatchSamples {
   # Merge list of outliers from all algorithms
   call identify_outliers.CatOutliers {
     input:
-      outliers = select_all(IdentifyOutlierSamples.outlier_samples_file),
+      outliers = flatten([select_all(IdentifyOutlierSamples.outlier_samples_file), [write_lines(exclude_samples)]]),
       batch = batch,
       linux_docker = linux_docker,
       runtime_attr_override = runtime_attr_cat_outliers

@@ -2,7 +2,7 @@
 
 클라우드(Terra) 없이 리눅스 PC 한 대에서 GATK-SV를 단계별로 실행하는 스크립트입니다.
 각 스크립트는 기존 WDL 모듈을 [miniwdl](https://miniwdl.readthedocs.io)과 docker로 그대로 실행합니다.
-WDL은 세 곳만 고쳤습니다. `CollectCoverage.wdl`과 `GermlineCNVTasks.wdl`은 miniwdl이 읽지 못하는 표기만 바꿨습니다. `Scramble.wdl`은 poly-G 잡음 read가 한 위치에 수십만 개 쌓이면 Scramble이 멈추는 문제 때문에 고쳤습니다. 계산 방법은 모두 그대로입니다. 00~03은 시험을 거쳤습니다. 04~13은 입력 연결만 확인했으며 실제 데이터로는 아직 돌리지 않았습니다.
+WDL은 네 곳만 고쳤습니다. `FilterBatchSamples.wdl`에는 뺄 샘플을 이름으로 지정하는 입력을 더했습니다. `CollectCoverage.wdl`과 `GermlineCNVTasks.wdl`은 miniwdl이 읽지 못하는 표기만 바꿨습니다. `Scramble.wdl`은 poly-G 잡음 read가 한 위치에 수십만 개 쌓이면 Scramble이 멈추는 문제 때문에 고쳤습니다. 계산 방법은 모두 그대로입니다. 00~07은 92명의 실제 데이터로 돌렸습니다. 08~13은 빈 파일로 모의 실행만 했습니다.
 
 ## 준비물
 
@@ -36,7 +36,7 @@ bash 06_cluster_batch.sh             # caller별 SV 묶기
 bash 07_batch_metrics.sh             # 후보 SV의 근거 검정
 bash 08_filter_sites.sh              # 약한 후보 제거, 샘플별 SV 개수 그림
 # 그림을 보고 이상 샘플을 얼마나 뺄지 정합니다
-bash 09_filter_samples.sh            # 기본값은 샘플을 빼지 않음. 예: 6 IQR 기준이면 뒤에 6
+bash 09_filter_samples.sh            # 기본값은 샘플을 빼지 않음. 6 IQR 기준이면 뒤에 6, 특정 샘플도 빼려면 그 뒤에 이름
 bash 10_genotype.sh                  # 전체 후보를 모든 샘플에서 genotyping
 bash 11_make_cohort_vcf.sh           # batch 합치기, 복합 SV 해석, VCF 정리
 bash 12_refine_filter.sh             # 복합 SV 정제, genotype 필터링
