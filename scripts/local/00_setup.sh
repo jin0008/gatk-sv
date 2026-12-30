@@ -23,6 +23,7 @@ log "Free space: WORK_DIR $(free_gb "${WORK_DIR}") GB, docker $(free_gb "$(docke
 [[ -x "${VENV_DIR}/bin/python" ]] || python3 -m venv "${VENV_DIR}" || die "python3-venv is missing"
 "${VENV_DIR}/bin/pip" install -q --disable-pip-version-check 'miniwdl==1.16.0' 'pysam>=0.22,<1'
 
+# allow_any_input: let WDLs find an index by adding ".tbi" to a file name (see lib/miniwdl_run.py).
 # mount_tmpdir: keep task scratch in WORK_DIR rather than on the system disk.
 # copy_input_files_for: these tasks unpack, move, delete, hard-link or index their input files, so they need their own copy.
 # delete_work + output_hardlinks: drop large temporary files (e.g. Wham's BAM) when a task succeeds.
@@ -33,6 +34,7 @@ fail_fast = false
 output_hardlinks = true
 delete_work = success
 mount_tmpdir = true
+allow_any_input = true
 copy_input_files_for = ["FilterIntervals", "DetermineGermlineContigPloidyCohortMode", "GermlineCNVCallerCohortMode", "DetermineGermlineContigPloidyCaseMode", "GermlineCNVCallerCaseMode", "BundlePostprocessingInvariants", "ResolveManta", "TarFiles", "GetVcfSize", "BundledPostprocessGermlineCNVCalls", "PostprocessGermlineCNVCalls", "GcnvVcfToBed", "MergeEvidence", "SDtoBAF", "MakeRawCombinedBed", "GetRegenotype", "RestoreUnresolvedCnv", "SplitBedBySize", "RdTestGenotype", "CleanVcfPostprocess", "StitchFragmentedCnvs", "SplitUncompressed", "SplitVcf", "SVAnnotate", "PlotQcPerFamily"]
 [call_cache]
 put = true

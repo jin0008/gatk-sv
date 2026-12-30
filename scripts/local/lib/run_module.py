@@ -205,10 +205,10 @@ def main():
         os.remove(result_path)
     save(inputs_path, inputs)
     print(f"{label}: started, log in {run_dir}/miniwdl.log", flush=True)
-    miniwdl = os.path.join(os.path.dirname(sys.executable), "miniwdl")
+    miniwdl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "miniwdl_run.py")
     with open(os.path.join(run_dir, "miniwdl.log"), "w") as log:
-        code = subprocess.call([miniwdl, "run", wdl, "-i", inputs_path, "-d", run_dir, "-o", result_path + ".tmp"],
-                               stdout=log, stderr=log)
+        code = subprocess.call([sys.executable, miniwdl, "run", wdl, "-i", inputs_path, "-d", run_dir,
+                                "-o", result_path + ".tmp"], stdout=log, stderr=log)
     if code:
         sys.exit(f"ERROR: {label} failed, see {run_dir}/miniwdl.log")
     os.replace(result_path + ".tmp", result_path)
