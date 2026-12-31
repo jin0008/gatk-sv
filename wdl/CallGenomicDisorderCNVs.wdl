@@ -139,6 +139,10 @@ task RunGenomicDisorderCNVs {
   command <<<
     set -euo pipefail
 
+    # Otherwise one thread per CPU of the host starts, and they crowd each other out on the few CPUs of this task
+    export OMP_NUM_THREADS=~{select_first([runtime_attr.cpu_cores, default_attr.cpu_cores])}
+    export MKL_NUM_THREADS=$OMP_NUM_THREADS
+
     WORK_DIR="gd_outputs"
     bash /opt/gatk-sv-gd/run_gd.sh \
       --work-dir "${WORK_DIR}" \

@@ -2,7 +2,7 @@
 
 클라우드(Terra) 없이 리눅스 PC 한 대에서 GATK-SV를 단계별로 실행하는 스크립트입니다.
 각 스크립트는 기존 WDL 모듈을 [miniwdl](https://miniwdl.readthedocs.io)과 docker로 그대로 실행합니다.
-WDL은 다섯 곳만 고쳤습니다. `CombineBatches.wdl`은 `BOTHSIDES_SUPPORT` 표시가 모두 지워지던 원본 오류를 고쳤습니다. `FilterBatchSamples.wdl`에는 뺄 샘플을 이름으로 지정하는 입력을 더했습니다. `CollectCoverage.wdl`과 `GermlineCNVTasks.wdl`은 miniwdl이 읽지 못하는 표기만 바꿨습니다. `Scramble.wdl`은 poly-G 잡음 read가 한 위치에 수십만 개 쌓이면 Scramble이 멈추는 문제 때문에 고쳤습니다. 나머지 계산 방법은 그대로입니다. 00~12는 실제 데이터로 돌렸습니다.
+WDL은 여섯 곳만 고쳤습니다. `CallGenomicDisorderCNVs.wdl`은 스레드 수를 제한해 몇 시간 걸리던 작업을 몇 분으로 줄였습니다. `CombineBatches.wdl`은 `BOTHSIDES_SUPPORT` 표시가 모두 지워지던 원본 오류를 고쳤습니다. `FilterBatchSamples.wdl`에는 뺄 샘플을 이름으로 지정하는 입력을 더했습니다. `CollectCoverage.wdl`과 `GermlineCNVTasks.wdl`은 miniwdl이 읽지 못하는 표기만 바꿨습니다. `Scramble.wdl`은 poly-G 잡음 read가 한 위치에 수십만 개 쌓이면 Scramble이 멈추는 문제 때문에 고쳤습니다. 나머지 계산 방법은 그대로입니다. 00~13 모두 실제 WGS 87~107명으로 끝까지 돌렸습니다.
 
 ## 준비물
 
