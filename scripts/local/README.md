@@ -2,7 +2,7 @@
 
 클라우드(Terra) 없이 리눅스 PC 한 대에서 GATK-SV를 단계별로 실행하는 스크립트입니다.
 각 스크립트는 기존 WDL 모듈을 [miniwdl](https://miniwdl.readthedocs.io)과 docker로 그대로 실행합니다.
-WDL은 네 곳만 고쳤습니다. `FilterBatchSamples.wdl`에는 뺄 샘플을 이름으로 지정하는 입력을 더했습니다. `CollectCoverage.wdl`과 `GermlineCNVTasks.wdl`은 miniwdl이 읽지 못하는 표기만 바꿨습니다. `Scramble.wdl`은 poly-G 잡음 read가 한 위치에 수십만 개 쌓이면 Scramble이 멈추는 문제 때문에 고쳤습니다. 계산 방법은 모두 그대로입니다. 00~07은 92명의 실제 데이터로 돌렸습니다. 08~13은 빈 파일로 모의 실행만 했습니다.
+WDL은 다섯 곳만 고쳤습니다. `CombineBatches.wdl`은 `BOTHSIDES_SUPPORT` 표시가 모두 지워지던 원본 오류를 고쳤습니다. `FilterBatchSamples.wdl`에는 뺄 샘플을 이름으로 지정하는 입력을 더했습니다. `CollectCoverage.wdl`과 `GermlineCNVTasks.wdl`은 miniwdl이 읽지 못하는 표기만 바꿨습니다. `Scramble.wdl`은 poly-G 잡음 read가 한 위치에 수십만 개 쌓이면 Scramble이 멈추는 문제 때문에 고쳤습니다. 나머지 계산 방법은 그대로입니다. 00~12는 실제 데이터로 돌렸습니다.
 
 ## 준비물
 
@@ -94,4 +94,4 @@ non-diploid bin 500개 초과, caller별 SV 개수 이상치 30개 초과. 상�
 
 각 단계의 입력은 Terra용 템플릿(`inputs/templates/terra_workspaces/cohort_mode`)에서 만듭니다. 설정값이 공식 파이프라인과 같습니다.
 각 모듈의 결과 위치는 `WORK_DIR/state/`에, 로그와 결과는 `WORK_DIR/runs/<모듈>/<batch>/`에 있습니다.
-입력이 같고 이미 끝난 모듈은 건너뜁니다. 공개 call set과의 비교 그림은 큰 벤치마크 자료가 필요해 생략합니다.
+입력이 같고 이미 끝난 모듈은 건너뜁니다. WDL을 고친 뒤 다시 돌리려면 `FORCE=1 bash 11_make_cohort_vcf.sh`처럼 실행하세요. 바뀐 작업만 다시 계산합니다. 공개 call set과의 비교 그림은 큰 벤치마크 자료가 필요해 생략합니다.

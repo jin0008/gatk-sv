@@ -197,7 +197,8 @@ def main():
     label = f"{args.module} {args.batch or state.cohort}"
     run_dir = os.path.join(env["RUNS_DIR"], args.module, args.batch or state.cohort)
     inputs_path, result_path = os.path.join(run_dir, "inputs.json"), os.path.join(run_dir, "result.json")
-    if os.path.exists(result_path) and load(inputs_path) == inputs:
+    force = env.get("FORCE") == "1"
+    if os.path.exists(result_path) and load(inputs_path) == inputs and not force:
         store_outputs(args.module, state, args.batch, load(result_path)["outputs"])
         print(f"{label}: already done")
         return
