@@ -135,6 +135,10 @@ task ScramblePart1 {
     MIN_CLIPPED_READS=$(cat cutoff.txt)
     echo "MIN_CLIPPED_READS: ${MIN_CLIPPED_READS}"
 
+    # cluster_identifier keeps two pointers per clipped read of a cluster on the stack, so the default 8 MB
+    # limit makes it crash on pileups of about half a million reads or more (e.g. poly-G artifacts).
+    ulimit -S -s hard
+
     # Identify clusters of split reads
     while read region; do
       time /app/scramble-gatk-sv/cluster_identifier/src/build/cluster_identifier -l -s ${MIN_CLIPPED_READS} -r "${region}" -t ~{reference_fasta} ~{bam_or_cram_file} \

@@ -194,7 +194,7 @@ task CondenseReadCounts {
 
     tabix -0 -s1 -b2 -e3 in.rd.txt.gz 
     gatk --java-options -Xmx2g CondenseDepthEvidence -F in.rd.txt.gz -O out.rd.txt.gz --sequence-dictionary ref.dict \
-        --max-interval-size ~{default=2000 max_interval_size} --min-interval-size ~{default=101 min_interval_size}
+        --max-interval-size ~{default="2000" max_interval_size} --min-interval-size ~{default="101" min_interval_size}
 
     if [[ "${emit_picard}" == true ]]; then
       {
