@@ -21,6 +21,17 @@ B-allele frequency는 02 단계가 BAM/CRAM의 dbSNP 위치에서 직접 셉니�
 cd scripts/local
 cp config.example.sh config.sh       # 경로를 수정하세요
 
+bash gatksv.sh                       # 진행 상황과 다음에 실행할 명령
+bash gatksv.sh 00                    # 한 단계만 실행
+bash gatksv.sh 04-08                 # 여러 단계를 차례로 실행, 오류가 나면 멈춤
+bash gatksv.sh --bg 04-08            # 터미널을 닫아도 계속 실행
+bash gatksv.sh log                   # 가장 최근 로그 따라 보기
+```
+
+직접 확인이 필요한 `03`과 `08` 뒤에서는 범위로 실행해도 멈춥니다. 로그는 `WORK_DIR/logs/`에 남습니다.
+단계별 스크립트를 직접 실행해도 결과는 같습니다. 각 단계가 하는 일은 다음과 같습니다.
+
+```bash
 bash 00_setup.sh                     # 리소스 약 23GB와 docker 이미지 다운로드, 동작 시험
 bash 01_manifest.sh                  # 샘플 찾기와 검사
 bash 02_sample_evidence.sh --limit 1 # 먼저 1명으로 시간과 디스크 사용량 확인
