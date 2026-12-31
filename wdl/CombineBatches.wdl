@@ -421,10 +421,12 @@ task SetSRVariantFlags {
   }
   command <<<
       set -euo pipefail
+      # The list has a support fraction in front of each ID, but the script reads whole lines as IDs
+      awk '{print $NF}' ~{bothside_pass_list} > bothside_pass_ids.txt
       python /opt/sv-pipeline/scripts/add_sr_info_flags.py \
         --vcf ~{vcf} \
         --out ~{output_prefix}.vcf.gz \
-        --bothsides-support-list ~{bothside_pass_list} \
+        --bothsides-support-list bothside_pass_ids.txt \
         --high-sr-background-list ~{background_fail_list}
       tabix ~{output_prefix}.vcf.gz
   >>>
